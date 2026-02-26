@@ -19,6 +19,19 @@ public class InMemoryScoreboard implements Scoreboard {
     }
 
     @Override
+    public void updateScore(String homeTeam, String awayTeam, int homeScore, int awayScore) {
+        if (homeScore < 0 || awayScore < 0) {
+            throw new IllegalArgumentException("Scores must not be negative");
+        }
+        int index = matches.indexOf(new Match(homeTeam, awayTeam));
+        if (index == -1) {
+            throw new IllegalArgumentException(
+                    "No match in progress: " + homeTeam + " vs " + awayTeam);
+        }
+        matches.set(index, matches.get(index).withUpdatedScore(homeScore, awayScore));
+    }
+
+    @Override
     public List<Match> getSummary() {
         return Collections.unmodifiableList(new ArrayList<>(matches));
     }

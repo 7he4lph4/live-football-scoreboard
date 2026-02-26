@@ -60,4 +60,38 @@ class ScoreboardTest {
         assertThatThrownBy(() -> scoreboard.startMatch("Mexico", ""))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    // -- Update score --
+
+    @Test
+    void shouldUpdateScore() {
+        scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.updateScore("Mexico", "Canada", 0, 5);
+
+        Match match = scoreboard.getSummary().get(0);
+        assertThat(match.homeScore()).isZero();
+        assertThat(match.awayScore()).isEqualTo(5);
+    }
+
+    @Test
+    void shouldRejectUpdateForNonExistentMatch() {
+        assertThatThrownBy(() -> scoreboard.updateScore("Mexico", "Canada", 1, 0))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void shouldRejectNegativeHomeScore() {
+        scoreboard.startMatch("Mexico", "Canada");
+
+        assertThatThrownBy(() -> scoreboard.updateScore("Mexico", "Canada", -1, 0))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void shouldRejectNegativeAwayScore() {
+        scoreboard.startMatch("Mexico", "Canada");
+
+        assertThatThrownBy(() -> scoreboard.updateScore("Mexico", "Canada", 0, -1))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 }
