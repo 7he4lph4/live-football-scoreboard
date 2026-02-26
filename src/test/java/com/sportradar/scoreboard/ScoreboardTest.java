@@ -126,10 +126,11 @@ class ScoreboardTest {
 
     @Test
     void shouldOrderByTotalScoreDescending() {
-        scoreboard.startMatch("Mexico", "Canada");
-        scoreboard.updateScore("Mexico", "Canada", 0, 5);
+        // Higher-scoring match started FIRST to ensure sort is by score, not insertion order
         scoreboard.startMatch("Spain", "Brazil");
         scoreboard.updateScore("Spain", "Brazil", 10, 2);
+        scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.updateScore("Mexico", "Canada", 0, 5);
 
         List<Match> summary = scoreboard.getSummary();
         assertThat(summary.get(0).homeTeam()).isEqualTo("Spain");
