@@ -121,4 +121,77 @@ class ScoreboardTest {
         assertThatThrownBy(() -> scoreboard.finishMatch("Mexico", "Canada"))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    // -- Summary ordering --
+
+    @Test
+    void shouldOrderByTotalScoreDescending() {
+        scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.updateScore("Mexico", "Canada", 0, 5);
+        scoreboard.startMatch("Spain", "Brazil");
+        scoreboard.updateScore("Spain", "Brazil", 10, 2);
+
+        List<Match> summary = scoreboard.getSummary();
+        assertThat(summary.get(0).homeTeam()).isEqualTo("Spain");
+        assertThat(summary.get(1).homeTeam()).isEqualTo("Mexico");
+    }
+
+    @Test
+    void shouldOrderByMostRecentlyStartedWhenTotalScoreEqual() {
+        scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.updateScore("Mexico", "Canada", 3, 2);
+        scoreboard.startMatch("Spain", "Brazil");
+        scoreboard.updateScore("Spain", "Brazil", 4, 1);
+
+        List<Match> summary = scoreboard.getSummary();
+        // Both total 5, but Spain/Brazil started later
+        assertThat(summary.get(0).homeTeam()).isEqualTo("Spain");
+        assertThat(summary.get(1).homeTeam()).isEqualTo("Mexico");
+    }
+
+    @Test
+    void shouldReturnEmptySummaryForEmptyScoreboard() {
+        assertThat(scoreboard.getSummary()).isEmpty();
+    }
+
+    @Test
+    void shouldReturnUnmodifiableSummary() {
+        scoreboard.startMatch("Mexico", "Canada");
+
+        List<Match> summary = scoreboard.getSummary();
+        assertThatThrownBy(() -> summary.add(new Match("Spain", "Brazil")))
+                .isInstanceOf(UnsupportedOperationException.class);
+    }
+
+    @Test
+    void shouldMatchExampleFromRequirements() {
+        // Start matches in specified order
+        scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.startMatch("Spain", "Brazil");
+        scoreboard.startMatch("Germany", "France");
+        scoreboard.startMatch("Uruguay", "Italy");
+        scoreboard.startMatch("Argentina", "Australia");
+
+        // Update scores as specified
+        scoreboard.updateScore("Mexico", "Canada", 0, 5);
+        scoreboard.updateScore("Spain", "Brazil", 10, 2);
+        scoreboard.updateScore("Germany", "France", 2, 2);
+        scoreboard.updateScore("Uruguay", "Italy", 6, 6);
+        scoreboard.updateScore("Argentina", "Australia", 3, 1);
+
+        List<Match> summary = scoreboard.getSummary();
+
+        // Expected order:
+        // 1. Uruguay 6 - Italy 6       (total 12)
+        // 2. Spain 10 - Brazil 2        (total 12, started earlier)
+        // 3. Mexico 0 - Canada 5        (total 5)
+        // 4. Argentina 3 - Australia 1  (total 4)
+        // 5. Germany 2 - France 2       (total 4, started earlier)
+        assertThat(summary).hasSize(5);
+        assertThat(summary.get(0)).hasToString("Uruguay 6 - Italy 6");
+        assertThat(summary.get(1)).hasToString("Spain 10 - Brazil 2");
+        assertThat(summary.get(2)).hasToString("Mexico 0 - Canada 5");
+        assertThat(summary.get(3)).hasToString("Argentina 3 - Australia 1");
+        assertThat(summary.get(4)).hasToString("Germany 2 - France 2");
+    }
 }

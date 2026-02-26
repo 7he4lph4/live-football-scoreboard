@@ -8,12 +8,17 @@ public final class Match {
     private final String awayTeam;
     private final int homeScore;
     private final int awayScore;
+    private final int insertionOrder;
 
     public Match(String homeTeam, String awayTeam) {
-        this(homeTeam, awayTeam, 0, 0);
+        this(homeTeam, awayTeam, 0, 0, 0);
     }
 
-    private Match(String homeTeam, String awayTeam, int homeScore, int awayScore) {
+    Match(String homeTeam, String awayTeam, int insertionOrder) {
+        this(homeTeam, awayTeam, 0, 0, insertionOrder);
+    }
+
+    private Match(String homeTeam, String awayTeam, int homeScore, int awayScore, int insertionOrder) {
         if (homeTeam == null || homeTeam.isBlank()) {
             throw new IllegalArgumentException("Home team must not be null or empty");
         }
@@ -24,10 +29,11 @@ public final class Match {
         this.awayTeam = awayTeam;
         this.homeScore = homeScore;
         this.awayScore = awayScore;
+        this.insertionOrder = insertionOrder;
     }
 
     public Match withUpdatedScore(int homeScore, int awayScore) {
-        return new Match(this.homeTeam, this.awayTeam, homeScore, awayScore);
+        return new Match(this.homeTeam, this.awayTeam, homeScore, awayScore, this.insertionOrder);
     }
 
     public String homeTeam() {
@@ -48,6 +54,10 @@ public final class Match {
 
     public int totalScore() {
         return homeScore + awayScore;
+    }
+
+    int insertionOrder() {
+        return insertionOrder;
     }
 
     @Override

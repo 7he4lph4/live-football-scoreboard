@@ -2,15 +2,17 @@ package com.sportradar.scoreboard;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 public class InMemoryScoreboard implements Scoreboard {
 
     private final List<Match> matches = new ArrayList<>();
+    private int insertionCounter = 0;
 
     @Override
     public void startMatch(String homeTeam, String awayTeam) {
-        Match match = new Match(homeTeam, awayTeam);
+        Match match = new Match(homeTeam, awayTeam, ++insertionCounter);
         if (matches.contains(match)) {
             throw new IllegalArgumentException(
                     "Match already in progress: " + homeTeam + " vs " + awayTeam);
@@ -42,6 +44,11 @@ public class InMemoryScoreboard implements Scoreboard {
 
     @Override
     public List<Match> getSummary() {
-        return Collections.unmodifiableList(new ArrayList<>(matches));
+        List<Match> sorted = new ArrayList<>(matches);
+        sorted.sort(Comparator
+                .comparingInt(Match::totalScore)
+                .thenComparingInt(Match::insertionOrder)
+                .reversed());
+        return Collections.unmodifiableList(sorted);
     }
 }
