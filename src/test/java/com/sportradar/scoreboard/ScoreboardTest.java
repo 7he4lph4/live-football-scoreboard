@@ -94,4 +94,31 @@ class ScoreboardTest {
         assertThatThrownBy(() -> scoreboard.updateScore("Mexico", "Canada", 0, -1))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    // -- Finish match --
+
+    @Test
+    void shouldFinishMatch() {
+        scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.finishMatch("Mexico", "Canada");
+
+        assertThat(scoreboard.getSummary()).isEmpty();
+    }
+
+    @Test
+    void shouldOnlyRemoveFinishedMatch() {
+        scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.startMatch("Spain", "Brazil");
+        scoreboard.finishMatch("Mexico", "Canada");
+
+        List<Match> summary = scoreboard.getSummary();
+        assertThat(summary).hasSize(1);
+        assertThat(summary.get(0).homeTeam()).isEqualTo("Spain");
+    }
+
+    @Test
+    void shouldRejectFinishForNonExistentMatch() {
+        assertThatThrownBy(() -> scoreboard.finishMatch("Mexico", "Canada"))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 }

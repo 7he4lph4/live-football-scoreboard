@@ -32,6 +32,15 @@ public class InMemoryScoreboard implements Scoreboard {
     }
 
     @Override
+    public void finishMatch(String homeTeam, String awayTeam) {
+        Match match = new Match(homeTeam, awayTeam);
+        if (!matches.remove(match)) {
+            throw new IllegalArgumentException(
+                    "No match in progress: " + homeTeam + " vs " + awayTeam);
+        }
+    }
+
+    @Override
     public List<Match> getSummary() {
         return Collections.unmodifiableList(new ArrayList<>(matches));
     }
