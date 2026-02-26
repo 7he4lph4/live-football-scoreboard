@@ -7,6 +7,11 @@ import java.util.List;
 
 public class InMemoryScoreboard implements Scoreboard {
 
+    private static final Comparator<Match> SUMMARY_ORDER = Comparator
+            .comparingInt(Match::totalScore)
+            .thenComparingInt(Match::insertionOrder)
+            .reversed();
+
     private final List<Match> matches = new ArrayList<>();
     private int insertionCounter = 0;
 
@@ -28,30 +33,29 @@ public class InMemoryScoreboard implements Scoreboard {
         if (homeScore < 0 || awayScore < 0) {
             throw new IllegalArgumentException("Scores must not be negative");
         }
-        int index = matches.indexOf(new Match(homeTeam, awayTeam));
-        if (index == -1) {
-            throw new IllegalArgumentException(
-                    "No match in progress: " + homeTeam + " vs " + awayTeam);
-        }
+        int index = findMatchIndex(homeTeam, awayTeam);
         matches.set(index, matches.get(index).withUpdatedScore(homeScore, awayScore));
     }
 
     @Override
     public void finishMatch(String homeTeam, String awayTeam) {
-        Match match = new Match(homeTeam, awayTeam);
-        if (!matches.remove(match)) {
-            throw new IllegalArgumentException(
-                    "No match in progress: " + homeTeam + " vs " + awayTeam);
-        }
+        int index = findMatchIndex(homeTeam, awayTeam);
+        matches.remove(index);
     }
 
     @Override
     public List<Match> getSummary() {
         List<Match> sorted = new ArrayList<>(matches);
-        sorted.sort(Comparator
-                .comparingInt(Match::totalScore)
-                .thenComparingInt(Match::insertionOrder)
-                .reversed());
+        sorted.sort(SUMMARY_ORDER);
         return Collections.unmodifiableList(sorted);
+    }
+
+    private int findMatchIndex(String homeTeam, String awayTeam) {
+        int index = matches.indexOf(new Match(homeTeam, awayTeam));
+        if (index == -1) {
+            throw new IllegalArgumentException(
+                    "No match in progress: " + homeTeam + " vs " + awayTeam);
+        }
+        return index;
     }
 }
