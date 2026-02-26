@@ -194,4 +194,77 @@ class ScoreboardTest {
         assertThat(summary.get(3)).hasToString("Argentina 3 - Australia 1");
         assertThat(summary.get(4)).hasToString("Germany 2 - France 2");
     }
+
+    // -- Edge cases --
+
+    @Test
+    void shouldRejectTeamPlayingAgainstItself() {
+        assertThatThrownBy(() -> scoreboard.startMatch("Mexico", "Mexico"))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void shouldRejectWhitespaceOnlyTeamNames() {
+        assertThatThrownBy(() -> scoreboard.startMatch("   ", "Canada"))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> scoreboard.startMatch("Mexico", "   "))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void shouldHandleLargeScores() {
+        scoreboard.startMatch("Team A", "Team B");
+        scoreboard.updateScore("Team A", "Team B", 999, 999);
+
+        Match match = scoreboard.getSummary().get(0);
+        assertThat(match.totalScore()).isEqualTo(1998);
+    }
+
+    @Test
+    void shouldAllowNewMatchAfterFinishingPrevious() {
+        scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.updateScore("Mexico", "Canada", 2, 1);
+        scoreboard.finishMatch("Mexico", "Canada");
+
+        scoreboard.startMatch("Mexico", "Canada");
+        Match match = scoreboard.getSummary().get(0);
+        assertThat(match.homeScore()).isZero();
+        assertThat(match.awayScore()).isZero();
+    }
+
+    @Test
+    void shouldReturnEmptySummaryAfterAllMatchesFinished() {
+        scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.startMatch("Spain", "Brazil");
+        scoreboard.finishMatch("Mexico", "Canada");
+        scoreboard.finishMatch("Spain", "Brazil");
+
+        assertThat(scoreboard.getSummary()).isEmpty();
+    }
+
+    @Test
+    void shouldHandleFullLifecycleOfMultipleMatches() {
+        // Start several matches
+        scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.startMatch("Spain", "Brazil");
+        scoreboard.startMatch("Germany", "France");
+
+        // Update some scores
+        scoreboard.updateScore("Mexico", "Canada", 1, 0);
+        scoreboard.updateScore("Spain", "Brazil", 2, 2);
+
+        // Finish one match
+        scoreboard.finishMatch("Mexico", "Canada");
+
+        // Start a new one
+        scoreboard.startMatch("Uruguay", "Italy");
+        scoreboard.updateScore("Uruguay", "Italy", 1, 1);
+
+        List<Match> summary = scoreboard.getSummary();
+        assertThat(summary).hasSize(3);
+        // Spain/Brazil total 4, Uruguay/Italy total 2, Germany/France total 0
+        assertThat(summary.get(0).homeTeam()).isEqualTo("Spain");
+        assertThat(summary.get(1).homeTeam()).isEqualTo("Uruguay");
+        assertThat(summary.get(2).homeTeam()).isEqualTo("Germany");
+    }
 }

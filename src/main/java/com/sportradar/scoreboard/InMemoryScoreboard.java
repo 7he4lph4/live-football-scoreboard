@@ -12,6 +12,9 @@ public class InMemoryScoreboard implements Scoreboard {
 
     @Override
     public void startMatch(String homeTeam, String awayTeam) {
+        if (homeTeam != null && homeTeam.equals(awayTeam)) {
+            throw new IllegalArgumentException("A team cannot play against itself");
+        }
         Match match = new Match(homeTeam, awayTeam, ++insertionCounter);
         if (matches.contains(match)) {
             throw new IllegalArgumentException(
